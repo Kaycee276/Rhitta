@@ -9,6 +9,7 @@
 		"dev": "ts-node-dev --respawn --transpile-only src/index.ts",
 		"build": "tsc -p tsconfig.json",
 		"lint": "tsc --noEmit",
+		"test": "NODE_ENV=test TURSO_DATABASE_URL= DATABASE_URL=file:./test.db tsx --test src/__tests__/*.test.ts",
 		"format": "prettier --write \"src/**/*.ts\"",
 		"format:check": "prettier --check \"src/**/*.ts\"",
 		"start": "tsx src/index.ts",

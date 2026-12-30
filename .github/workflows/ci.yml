@@ -77,6 +77,10 @@ jobs:
         working-directory: backend
         run: pnpm run lint
 
+      - name: Unit Tests
+        working-directory: backend
+        run: pnpm run test
+
       - name: Build Verification (tsc)
         working-directory: backend
         run: pnpm run build
