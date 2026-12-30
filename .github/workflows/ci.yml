@@ -67,7 +67,7 @@ jobs:
 
       - name: Install dependencies
         working-directory: backend
-        run: pnpm install --config.dangerously-allow-all-builds=true
+        run: pnpm install --frozen-lockfile
 
       - name: Format Check (prettier --check)
         working-directory: backend
@@ -105,7 +105,7 @@ jobs:
 
       - name: Install dependencies
         working-directory: frontend
-        run: pnpm install --config.dangerously-allow-all-builds=true
+        run: pnpm install --frozen-lockfile
 
       - name: Format Check (prettier --check)
         working-directory: frontend

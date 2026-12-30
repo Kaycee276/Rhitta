@@ -8,13 +8,13 @@ services:
     plan: free
     region: oregon
     rootDir: backend
-    buildCommand: corepack enable && pnpm install --config.dangerously-allow-all-builds=true && pnpm run build
+    buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm run build
     startCommand: pnpm run start
     healthCheckPath: /health
     autoDeploy: true
     envVars:
       - key: NODE_VERSION
-        value: 20.x
+        value: 22.x
       - key: STELLAR_NETWORK
         value: TESTNET
       - key: STELLAR_HORIZON_URL
@@ -37,6 +37,9 @@ services:
       - key: STELLAR_PUBLIC_KEY
         sync: false
       - key: STELLAR_CONTRACT_ID
+        sync: false
+      # Public base URL for local /uploads fallback (optional if Supabase is configured)
+      - key: PUBLIC_BASE_URL
         sync: false
       # Optional Supabase storage
       - key: SUPABASE_URL
