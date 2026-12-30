@@ -1,15 +1,15 @@
-import "../loadEnv.ts";
-import type { ReceivedSong } from "../types/types.ts";
-import { publishSong } from "../services/stellar/stellarService.ts";
-import { uploadMediaFile } from "../utils/uploadFile.ts";
-import { getAudioDuration } from "../utils/getAudioDuration.ts";
-import { generateFileName } from "../utils/generateFileName.ts";
-import { markSongAsPublished } from "../services/stellar/publishSongsFromDatabase.ts";
-import { formatDate } from "../utils/formatDate.ts";
+import "../loadEnv";
+import type { ReceivedSong } from "../types/types";
+import { publishSong } from "../services/stellar/stellarService";
+import { uploadMediaFile } from "../utils/uploadFile";
+import { getAudioDuration } from "../utils/getAudioDuration";
+import { generateFileName } from "../utils/generateFileName";
+import { markSongAsPublished } from "../services/stellar/publishSongsFromDatabase";
+import { formatDate } from "../utils/formatDate";
 import express from "express";
 import type { Request, Response } from "express";
 import multer from "multer";
-import prisma from "../utils/prisma.ts";
+import prisma from "../utils/prisma";
 
 const router = express.Router();
 

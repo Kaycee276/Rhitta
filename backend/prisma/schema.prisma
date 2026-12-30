@@ -1,6 +1,5 @@
 generator client {
-  provider        = "prisma-client-js"
-  previewFeatures = ["driverAdapters"]
+  provider = "prisma-client-js"
 }
 
 datasource db {
@@ -18,6 +17,7 @@ model Song {
   audioUrl    String   @map("audio_url")
   duration    Float    @default(0)
   price       Float    @default(0)
+  playCount   Int      @default(0) @map("play_count")
   releaseDate String?  @map("release_date")
   metadata    String?
   published   Boolean  @default(false)

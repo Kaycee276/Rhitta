@@ -9,6 +9,7 @@ CREATE TABLE IF NOT EXISTS "songs" (
     "audio_url" TEXT NOT NULL,
     "duration" REAL NOT NULL DEFAULT 0,
     "price" REAL NOT NULL DEFAULT 0,
+    "play_count" INTEGER NOT NULL DEFAULT 0,
     "release_date" TEXT,
     "metadata" TEXT,
     "published" BOOLEAN NOT NULL DEFAULT 0,

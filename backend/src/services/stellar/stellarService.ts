@@ -1,10 +1,10 @@
-import "../../loadEnv.ts";
+import "../../loadEnv";
 import {
   rpcServer,
   getConfiguredBackendKeypair,
   STELLAR_NETWORK_PASSPHRASE,
   STELLAR_CONTRACT_ID,
-} from "./stellarConfig.ts";
+} from "./stellarConfig";
 import {
   Account,
   Address,

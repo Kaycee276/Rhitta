@@ -1,4 +1,4 @@
-import "../../loadEnv.ts";
+import "../../loadEnv";
 import { Horizon, rpc, Keypair, Networks } from "@stellar/stellar-sdk";
 
 export const STELLAR_NETWORK = process.env.STELLAR_NETWORK || "TESTNET";

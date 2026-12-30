@@ -1,4 +1,4 @@
-import "../loadEnv.ts";
+import "../loadEnv";
 import { PrismaLibSQL } from "@prisma/adapter-libsql";
 import { PrismaClient } from "@prisma/client";
 

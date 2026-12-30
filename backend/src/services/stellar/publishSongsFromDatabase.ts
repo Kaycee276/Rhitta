@@ -1,5 +1,5 @@
-import prisma from "../../utils/prisma.ts";
-import { publishSong } from "./stellarService.ts";
+import prisma from "../../utils/prisma";
+import { publishSong } from "./stellarService";
 
 export async function publishAllSongsFromDatabase() {
   console.log("Fetching unpublished songs from database...");

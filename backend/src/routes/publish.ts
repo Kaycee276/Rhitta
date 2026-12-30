@@ -1,4 +1,4 @@
-import { publishAllSongsFromDatabase } from "../services/stellar/publishSongsFromDatabase.ts";
+import { publishAllSongsFromDatabase } from "../services/stellar/publishSongsFromDatabase";
 import express from "express";
 import type { Request, Response } from "express";
 
