@@ -1,4 +1,4 @@
-onlyBuiltDependencies:
-  - esbuild
+allowBuilds:
+  esbuild: true
 minimumReleaseAgeExclude:
   - '@stellar/stellar-sdk@17.4.0'
