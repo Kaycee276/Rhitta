@@ -1,4 +1,4 @@
-# 🎵 Rhitta - Decentralized Music Streaming Platform on Stellar
+# Rhitta — Decentralized Music Streaming on Stellar
 
 <div align="center">
 
@@ -7,107 +7,79 @@
 ![License](https://img.shields.io/badge/License-MIT-blue?style=for-the-badge)
 ![Default Branch](https://img.shields.io/badge/Default%20Branch-dev-green?style=for-the-badge)
 
-**Real-time, decentralized music streaming powered by Stellar and Soroban smart contracts**
+**Open-source decentralized music streaming powered by Stellar and Soroban smart contracts**
 
-[Features](#-features) • [How It Works](#-how-it-works) • [Tech Stack](#-tech-stack) • [Smart Contracts](#-smart-contracts) • [Contributing](#-contributing) • [Setup](#-getting-started)
+[Features](#features) • [Architecture](#architecture) • [Tech Stack](#tech-stack) • [Smart Contracts](#smart-contracts) • [Getting Started](#getting-started) • [Contributing](#contributing)
 
 </div>
 
 ---
 
-## 📖 Overview
+## Overview
 
-**Rhitta** is an open-source decentralized music streaming platform built on the **Stellar Network** and powered by **Soroban** WebAssembly (WASM) smart contracts. Rhitta transforms how listeners discover, stream, and interact with artists through instant on-chain track registration, transparent play accounting, and automated micro-royalty payouts.
+**Rhitta** is an open-source decentralized music streaming platform built on the **Stellar Network** and **Soroban** WebAssembly (WASM) smart contracts. Creators publish track metadata on-chain via the `rhitta-music` Soroban contract, audio media is served with Prisma/Turso indexing, and listeners stream tracks while connecting their **Freighter** Stellar wallet.
 
-By building on Stellar, Rhitta benefits from:
+### Why Stellar & Soroban?
 
-- ⚡ **Sub-second to 3–5s finality** and ultra-low transaction fees
-- 🛡️ **Soroban Smart Contracts**: High-performance, memory-safe Rust smart contracts compiled to WASM
-- 💰 **Native Assets & Stellar USDC**: Direct micro-payments and royalty distributions in XLM or USDC
-- 👛 **Freighter Wallet Integration**: Seamless authentication and transaction signing for users and creators
-- 📊 **Real-time On-Chain Events**: Contract events emitted for track publishing, plays, and tip distributions
-
----
-
-## ✨ Features
-
-### 🎧 Core Features
-
-- **Real-Time Music Streaming**: Low-latency web audio player with queue management, track progress, and playback controls
-- **On-Chain Track Registry**: Every song is indexed and cataloged directly on the Stellar ledger
-- **Verifiable Play Counts**: Stream events are verified on-chain via the `rhitta-music` Soroban contract
-- **Artist Tipping & Royalties**: Direct, frictionless creator support using native Stellar assets (XLM) or stablecoins (USDC)
-- **Freighter Wallet Connect**: Fast, non-custodial wallet connection and account identification (`G...`)
-- **Dynamic Trending & Discovery**: Catalog browsing with genre filtering and on-chain play metrics
+- **Fast finality (3–5s)** and minimal transaction fees for on-chain track publishing and play events
+- **Soroban Smart Contracts**: Memory-safe Rust contracts compiled to WebAssembly (`soroban-sdk` v27)
+- **Freighter Wallet Integration**: Non-custodial Stellar account (`G...`) authentication
+- **Live Contract Event Indexing**: Soroban RPC `getEvents` polling for `SongPublishedEvent` and `SongPlayedEvent`
 
 ---
 
-## 🏗️ How It Works
+## Features
 
-### Architecture Overview
+### Implemented
 
-```
-┌─────────────────────────────────┐
-│     Frontend (React + Vite)     │
-│   - Freighter Wallet Connector  │
-│   - Stellar SDK (Soroban RPC)   │
-└────────────────┬────────────────┘
-                 │
-                 │ 1. Connect & Sign
-                 ▼
-┌─────────────────────────────────┐
-│   Freighter / Stellar Network   │
-│   - Account Auth (G...)         │
-│   - Testnet / Public Network    │
-└────────────────┬────────────────┘
-                 │
-                 │ 2. Contract Calls & Events
-                 ▼
-┌─────────────────────────────────┐
-│   Soroban Smart Contracts       │
-│   (rhitta-music in Rust/WASM)   │
-│   - publish_song(...)           │
-│   - record_play(...)            │
-│   - get_song(...)               │
-│   - SongPublishedEvent          │
-│   - SongPlayedEvent             │
-└─────────────────────────────────┘
+- **Web Audio Streaming Player**: Queue management, shuffle/repeat modes, seek bar, volume control, and liked tracks persistence
+- **On-Chain Track Registry (`rhitta-music`)**: Stores track metadata, artist address, duration, XLM price (in stroops), and play counts on Soroban
+- **Real-Time Soroban Event Sync**: Frontend subscribes to `SongPublishedEvent` / `SongPlayedEvent` and hydrates full track records from contract storage
+- **Catalog Discovery & Trending**: Interactive genre filters, search, liked library, and trending play-count charts
+- **Freighter Wallet Connect**: Official `@stellar/freighter-api` wallet connection and network detection
+- **Hybrid Indexing API**: Express + Prisma ORM + Turso LibSQL (with local SQLite fallback) and optional Supabase media storage
+
+### Open-Source Roadmap (Open Issues)
+
+- Multi-party royalty split payouts & direct XLM/USDC creator tipping ([#3](https://github.com/Kaycee276/Rhitta/issues/3))
+- Soroban persistent state TTL auto-extension (`extend_ttl` / `bump_song_ttl`) ([#2](https://github.com/Kaycee276/Rhitta/issues/2))
+- Rate-limited, listener-authenticated `record_play` proofs ([#4](https://github.com/Kaycee276/Rhitta/issues/4))
+- SEP-10 / Freighter challenge-response upload authentication ([#5](https://github.com/Kaycee276/Rhitta/issues/5))
+- Offline audio caching (Cache API + IndexedDB) and Web Audio spectrum visualizer ([#9](https://github.com/Kaycee276/Rhitta/issues/9), [#10](https://github.com/Kaycee276/Rhitta/issues/10))
+
+---
+
+## Architecture
+
+```text
+┌────────────────────────────────────┐
+│      Frontend (React 19 + Vite)    │
+│  - Freighter Wallet Connector      │
+│  - Web Audio Player & Zustand      │
+│  - Soroban RPC Read & Event Sync   │
+└──────────┬───────────────┬─────────┘
+           │ REST API      │ Soroban RPC (read/events)
+           ▼               ▼
+┌─────────────────────┐  ┌──────────────────────────────────┐
+│  Backend (Express)  │  │  Soroban Contract (rhitta-music) │
+│  - Prisma + Turso   ├─►│  - init(admin)                   │
+│  - Media Storage    │  │  - publish_song(...)             │
+│  - Soroban Tx Sign  │  │  - record_play(song_id)          │
+└─────────────────────┘  │  - get_song / get_song_by_index  │
+                         └──────────────────────────────────┘
 ```
 
-### Key Workflows
+---
 
-1. **Track Registration**: Creators upload audio and artwork, signing a `publish_song` transaction that records the track on Soroban with title, artist address, duration, price, and storage references.
-2. **Play Event & Analytics**: As listeners stream tracks, `record_play` updates play counters and emits typed contract events.
-3. **Hybrid Data Layer**: High-throughput indexing and caching via Prisma ORM + Turso (cloud SQLite/libSQL), with media stored on Supabase CDN storage.
+## Tech Stack
+
+- **Smart Contracts ([`contracts/`](./contracts))**: Rust, Stellar Soroban SDK v27, `cargo test` unit suite
+- **Backend ([`backend/`](./backend))**: Node.js 22, TypeScript, Express, Prisma ORM, Turso LibSQL / SQLite, `@stellar/stellar-sdk`, Multer, `music-metadata`
+- **Frontend ([`frontend/`](./frontend))**: React 19, TypeScript, Vite 7, Tailwind CSS v4, Zustand, `@stellar/freighter-api`, `@stellar/stellar-sdk`
 
 ---
 
-## 🛠️ Tech Stack
-
-### Frontend ([`frontend/`](./frontend))
-- **React 19** + **TypeScript** + **Vite**
-- **Tailwind CSS v4**
-- **@stellar/freighter-api**: Official Stellar wallet interface
-- **@stellar/stellar-sdk**: Stellar Horizon client & Soroban RPC integration
-- **Zustand**: Audio player state and playlist stores
-
-### Backend ([`backend/`](./backend))
-- **Node.js** + **TypeScript** + **Express**
-- **Prisma ORM** + **Turso LibSQL**: Cloud SQLite database with local fallback
-- **@stellar/stellar-sdk**: Account management, transaction submission, and contract interaction
-- **Multer** & **music-metadata**: Audio duration extraction and file processing
-- **Supabase**: Audio and cover art CDN hosting
-
-### Smart Contracts ([`contracts/`](./contracts))
-- **Stellar Soroban SDK v27**
-- **Rust** (compiled to `wasm32-unknown-unknown`)
-- Built-in test suite with mock authorizations
-
----
-
-## 📜 Smart Contracts
-
-The Soroban contracts are located in the [`contracts/`](./contracts) directory.
+## Smart Contracts
 
 ### Deployed Contract (Stellar Testnet)
 
@@ -115,71 +87,56 @@ The Soroban contracts are located in the [`contracts/`](./contracts) directory.
 - **WASM Hash**: `09d8412cf7c6f1c2733c04dac95de924ee1dd6ce02840606db0decddc44c24df`
 - **Deployment Transaction**: [`fd6ef411...51d77803`](https://stellar.expert/explorer/testnet/tx/fd6ef41159a0d8f44c8f5da9d4764e2eea51ae9fee01b17b35bb145851d77803)
 - **Admin Account**: `GBELXTVUSO745SBIL6OINE3FR3YB4BTXKOL5BY7LK6GC5AOQJCZOVMBX`
-- **Stellar Lab**: [Explore on Stellar Lab](https://lab.stellar.org/r/testnet/contract/CBQU2AB6ZEGNCMMXPPXOMGCHFXEBGU3EL7OC2PSLDTI4JKE5GT6XCPDC)
+- **Stellar Lab**: [Inspect on Stellar Lab](https://lab.stellar.org/r/testnet/contract/CBQU2AB6ZEGNCMMXPPXOMGCHFXEBGU3EL7OC2PSLDTI4JKE5GT6XCPDC)
 
-### Contract Methods (`RhittaMusicContract`)
-
-| Method | Parameters | Description |
-| :--- | :--- | :--- |
-| `init` | `admin: Address` | Initializes contract with admin address |
-| `publish_song` | `artist: Address, id: String, title: String, artist_name: String, cover_art: String, audio_url: String, genre: String, duration: u32, price: i128` | Registers a new track on-chain |
-| `record_play` | `song_id: String` | Increments play count and emits a `SongPlayedEvent` |
-| `get_song` | `song_id: String` | Fetches track details from contract storage |
-| `get_song_count` | *none* | Returns total published track count |
-| `get_song_by_index`| `index: u32` | Retrieves a song by catalog index |
+See [`contracts/README.md`](./contracts/README.md) for full method specs, build steps, and testing commands.
 
 ---
 
-## 🚀 Getting Started
+## Getting Started
 
 ### Prerequisites
 
-- Node.js >= 20 (Node.js 22 recommended)
-- [pnpm](https://pnpm.io/) (`corepack enable && corepack prepare pnpm@latest --activate`)
-- Rust and `cargo` (with `wasm32-unknown-unknown` target for Soroban)
+- **Node.js** >= 22
+- **pnpm** v11 (`corepack enable && corepack prepare pnpm@11 --activate`)
+- **Rust** stable toolchain + `wasm32-unknown-unknown` target
 - [Freighter Wallet](https://www.freighter.app/) browser extension
 
-### Installation
+### Local Setup
 
-1. Clone repository and install dependencies:
-   ```bash
-   git clone https://github.com/Kaycee276/Rhitta.git
-   cd Rhitta
+```bash
+git clone https://github.com/Kaycee276/Rhitta.git
+cd Rhitta
 
-   # Install Backend
-   cd backend
-   pnpm install
+# 1. Backend
+cd backend
+cp .env.example .env
+pnpm install
+pnpm run db:push
+pnpm run dev
 
-   # Install Frontend
-   cd ../frontend
-   pnpm install
-   ```
+# 2. Frontend (in a second terminal)
+cd frontend
+cp .env.example .env
+pnpm install
+pnpm run dev
+```
 
-2. Configure environment variables:
-   - In `backend/`: Copy `.env.example` to `.env` and fill in your Turso/Database and Stellar keys.
-   - In `frontend/`: Copy `.env.example` to `.env` and configure your Stellar RPC and Horizon URLs.
-
-3. Run development servers:
-   ```bash
-   # In backend/
-   pnpm run dev
-
-   # In frontend/
-   pnpm run dev
-   ```
+See [`DEVELOPMENT.md`](./DEVELOPMENT.md) for full local CI validation commands across all three packages.
 
 ---
 
-## 🤝 Contributing
+## Contributing
 
-We welcome contributions! Please see our [**Contributing Guide**](CONTRIBUTING.md) for branch policies, quality check instructions, and coding standards.
+Contributions are welcome! Please read:
 
-- The default development branch is **`dev`**.
-- All PRs should target `dev`.
-- All PRs must pass the [CI checks](https://github.com/Kaycee276/Rhitta/actions/workflows/ci.yml).
+- [`CONTRIBUTING.md`](./CONTRIBUTING.md) — Branch policy (`dev` is the default branch for all PRs) and quality checks
+- [`DEVELOPMENT.md`](./DEVELOPMENT.md) — Running formatters, linters, type-checks, and tests locally
+- [`CODE_OF_CONDUCT.md`](./CODE_OF_CONDUCT.md) — Community standards
+- [`SECURITY.md`](./SECURITY.md) — Responsible security disclosure
 
 ---
 
-## 📄 License
+## License
 
-[MIT](LICENSE)
+[MIT](./LICENSE)

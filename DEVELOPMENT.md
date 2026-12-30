@@ -4,8 +4,8 @@ This guide details local development workflows, local CI validation, and environ
 
 ## Prerequisites
 
-- **Node.js**: v20+ (v22 recommended)
-- **pnpm**: v10+ (`corepack enable && corepack prepare pnpm@latest --activate`)
+- **Node.js**: v22+
+- **pnpm**: v11 (`corepack enable && corepack prepare pnpm@11 --activate`)
 - **Rust**: Stable toolchain (`rustup default stable`)
 - **Cargo WASM Target**: `rustup target add wasm32-unknown-unknown`
 - **Stellar CLI**: v22+ (`cargo install --locked stellar-cli --features opt`)
@@ -42,7 +42,10 @@ pnpm run format:check
 # 2. Type-check & lint
 pnpm run lint
 
-# 3. Production build
+# 3. Unit & HTTP route tests
+pnpm run test
+
+# 4. Production build
 pnpm run build
 ```
 
@@ -60,7 +63,10 @@ pnpm run lint
 # 3. TypeScript compilation check
 pnpm run typecheck
 
-# 4. Production build
+# 4. Unit tests
+pnpm run test
+
+# 5. Production build
 pnpm run build
 ```
 

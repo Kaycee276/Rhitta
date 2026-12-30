@@ -32,8 +32,8 @@ git checkout -b feature/my-feature
 
 ## Prerequisites
 
-- [Node.js](https://nodejs.org/) (v20+)
-- [pnpm](https://pnpm.io/) (`corepack enable && corepack prepare pnpm@latest --activate`)
+- [Node.js](https://nodejs.org/) (v22+)
+- [pnpm](https://pnpm.io/) (v11 via `corepack enable && corepack prepare pnpm@11 --activate`)
 - [Rust & Cargo](https://rustup.rs/) (stable toolchain)
 - [Stellar CLI](https://developers.stellar.org/docs/tools/developer-tools/cli/stellar-cli) (v22+)
 
@@ -64,6 +64,7 @@ cd backend
 pnpm install
 pnpm run format:check
 pnpm run lint
+pnpm run test
 pnpm run build
 ```
 
@@ -80,6 +81,7 @@ pnpm install
 pnpm run format:check
 pnpm run lint
 pnpm run typecheck
+pnpm run test
 pnpm run build
 ```
 

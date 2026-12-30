@@ -1,14 +1,13 @@
-# Rhitta Backend — Stellar & Turso SQLite Service
+# Rhitta Backend — Stellar, Prisma & Turso API
 
-Backend service for Rhitta that bridges song management, Prisma ORM with Turso (cloud SQLite/libSQL), and Stellar / Soroban on-chain track registration.
+Express + TypeScript backend bridging audio/cover uploads, Prisma ORM + Turso (LibSQL/SQLite), and Soroban smart contract interactions on Stellar Testnet.
 
 ## Architecture
 
-- **Database Layer**: **Prisma ORM** + **Turso LibSQL** (cloud SQLite) with local SQLite fallback (`dev.db`)
-- **Blockchain Layer**: Stellar Testnet & Soroban WASM Smart Contracts (`rhitta-music`)
-- **Stellar SDK**: Interacts with Soroban RPC (`https://soroban-testnet.stellar.org`) and Stellar Horizon (`https://horizon-testnet.stellar.org`)
-- **File Storage**: Local uploads (`/uploads`) with optional Supabase storage support
-- **API**: Express REST endpoints for track upload and publishing
+- **Database Layer**: Prisma ORM + Turso LibSQL (`https://` HTTP transport) with local SQLite fallback (`file:dev.db`)
+- **Blockchain Layer**: Real Soroban RPC contract invocation (`publish_song`, `record_play`) and read-only simulation (`get_song`, `get_song_count`, `get_song_by_index`) via `@stellar/stellar-sdk`
+- **File Storage**: Optional Supabase bucket upload with local static `/uploads` fallback
+- **Security**: Configurable `ALLOWED_ORIGINS` CORS allow-list
 
 ## Getting Started
 
@@ -22,17 +21,14 @@ Backend service for Rhitta that bridges song management, Prisma ORM with Turso (
    cp .env.example .env
    ```
 
-3. Configure your Database & Stellar credentials:
-   - **For local dev**: `DATABASE_URL=file:dev.db`
-   - **For Turso Cloud**:
-     - `TURSO_DATABASE_URL=libsql://<your-db>-<your-org>.turso.io`
-     - `TURSO_AUTH_TOKEN=<your-turso-auth-token>`
-   - `STELLAR_SECRET_KEY`: Stellar secret key (`S...`)
-   - `STELLAR_PUBLIC_KEY`: Stellar public key (`G...`)
-   - `STELLAR_CONTRACT_ID`: (Optional) Deployed Soroban contract ID
-   - `ALLOWED_ORIGINS`: (Optional) Comma-separated list of permitted CORS origins (defaults to `*` if unset)
+3. Configure environment variables:
+   - **Local SQLite**: `DATABASE_URL=file:./dev.db`
+   - **Turso Cloud**: `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN`
+   - **Stellar**: `STELLAR_SECRET_KEY`, `STELLAR_PUBLIC_KEY`, `STELLAR_CONTRACT_ID`
+   - **CORS**: `ALLOWED_ORIGINS` (comma-separated origins; defaults to `*` if unset)
+   - **Local uploads base URL**: `PUBLIC_BASE_URL` (used when Supabase storage is unset)
 
-4. Push schema to your database:
+4. Initialize tables:
    ```bash
    pnpm run db:push
    ```
@@ -42,8 +38,20 @@ Backend service for Rhitta that bridges song management, Prisma ORM with Turso (
    pnpm run dev
    ```
 
+## Scripts
+
+- `pnpm run dev` — Start development server with hot reload
+- `pnpm run format:check` — Verify Prettier formatting
+- `pnpm run lint` — TypeScript type check (`tsc --noEmit`)
+- `pnpm run test` — Run unit and HTTP route tests
+- `pnpm run build` — Compile TypeScript to `dist/`
+
 ## Endpoints
 
-- `POST /new-upload`: Upload track audio and cover art, store record in Turso/SQLite via Prisma, and register on Stellar.
-- `POST /publish-songs`: Batch publish unpublished tracks to Stellar.
-- `GET /health`: Health check.
+- `GET /health` — Health check
+- `GET /songs` — List catalog songs (supports `?genre=` and `?search=`, falls back to Soroban contract read simulation when DB is empty)
+- `GET /songs/:id` — Fetch a single song by ID
+- `POST /songs/:id/play` — Increment play count and submit `record_play` on-chain
+- `POST /new-upload` — Upload track audio and optional cover art, persist via Prisma, and publish to Soroban
+- `POST /publish-songs` — Batch-publish any unpublished tracks in the database to Soroban
+- `GET /events` — Inspect recent upload events buffered in memory
