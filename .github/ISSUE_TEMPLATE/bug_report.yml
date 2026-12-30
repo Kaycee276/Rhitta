@@ -1,0 +1,41 @@
+name: Bug Report
+description: Report a bug in Rhitta smart contracts, backend, or frontend
+title: "[BUG] "
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: component
+    attributes:
+      label: Affected Component
+      options:
+        - Smart Contracts (contracts/)
+        - Backend API (backend/)
+        - Frontend App (frontend/)
+        - CI / DevOps
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Bug Description
+      description: Clearly describe what happened and what you expected to happen.
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to Reproduce
+      placeholder: |
+        1. Checkout `dev`
+        2. Run `...`
+        3. Observe error
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs / Error Output
+      render: shell

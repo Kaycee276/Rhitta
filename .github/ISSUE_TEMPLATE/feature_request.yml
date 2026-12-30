@@ -1,0 +1,41 @@
+name: Feature Request
+description: Propose a new feature or enhancement for Rhitta
+title: "[FEAT] "
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: component
+    attributes:
+      label: Target Component
+      options:
+        - Smart Contracts (contracts/)
+        - Backend API (backend/)
+        - Frontend App (frontend/)
+        - Full Stack / Architecture
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem Statement & Motivation
+      description: Explain why this feature is useful for artists, listeners, or contributors.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Solution
+      description: Outline the API, contract methods, or UI changes needed.
+    validations:
+      required: true
+
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance Criteria
+      placeholder: |
+        - [ ] Criterion 1
+        - [ ] Unit tests added
+        - [ ] CI checks pass on `dev`
