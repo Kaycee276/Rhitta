@@ -53,6 +53,3 @@ export async function markSongAsPublished(songId: string) {
     console.error(`Failed to mark song ${songId} as published:`, error);
   }
 }
-
-// Backward compatibility alias
-export const publishAllSongsFromSupabase = publishAllSongsFromDatabase;

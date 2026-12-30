@@ -2,11 +2,11 @@ import { supabase } from "./supabase.ts";
 import fs from "fs";
 import path from "path";
 
-export const uploadToSupabase = async (
+export const uploadMediaFile = async (
   file: Express.Multer.File,
   bucketName: string,
   fileName: string,
-): Promise<{ path: string; url: string; error: any }> => {
+): Promise<{ path: string; url: string; error: unknown }> => {
   try {
     let fileBuffer: Buffer;
     if (file.buffer) {
@@ -50,7 +50,10 @@ export const uploadToSupabase = async (
     fs.writeFileSync(localFilePath, fileBuffer);
 
     const serverPort = process.env.PORT || 4000;
-    const publicUrl = `http://localhost:${serverPort}/uploads/${bucketName}/${fileName}`;
+    const baseUrl = (
+      process.env.PUBLIC_BASE_URL || `http://localhost:${serverPort}`
+    ).replace(/\/$/, "");
+    const publicUrl = `${baseUrl}/uploads/${bucketName}/${fileName}`;
 
     return {
       path: localFilePath,

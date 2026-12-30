@@ -9,8 +9,7 @@ export interface Song {
   playCount: number;
   listenerCount: number;
   price: string;
-  nftTokenId?: string;
-  contractAddress?: string;
+  contractId?: string;
   likes: number;
   isLiked?: boolean;
   releaseDate: string;

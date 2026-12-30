@@ -20,8 +20,7 @@ export interface ReceivedSong {
   playCount?: number;
   listenerCount?: number;
   price?: string;
-  nftTokenId?: string;
-  contractAddress?: string;
+  contractId?: string;
   likes?: number;
   isLiked?: boolean;
   receivedAt: number;

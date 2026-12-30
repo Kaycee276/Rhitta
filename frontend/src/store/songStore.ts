@@ -29,8 +29,7 @@ export const useSongStore = create<SongState>((set, get) => ({
       listenerCount:
         typeof partial.listenerCount === "number" ? partial.listenerCount : 0,
       price: partial.price ?? "0",
-      nftTokenId: partial.nftTokenId,
-      contractAddress: partial.contractAddress,
+      contractId: partial.contractId,
       likes: typeof partial.likes === "number" ? partial.likes : 0,
       isLiked: typeof partial.isLiked === "boolean" ? partial.isLiked : false,
       releaseDate: partial.releaseDate ?? nowDate,

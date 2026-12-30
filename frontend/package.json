@@ -1,7 +1,7 @@
 {
-	"name": "frontend",
+	"name": "rhitta-frontend",
 	"private": true,
-	"version": "0.0.0",
+	"version": "0.1.0",
 	"type": "module",
 	"scripts": {
 		"dev": "vite",
@@ -16,7 +16,6 @@
 		"@stellar/freighter-api": "^6.0.1",
 		"@stellar/stellar-sdk": "^17.4.0",
 		"@tailwindcss/vite": "^4.1.17",
-		"@tanstack/react-query": "^5.90.7",
 		"buffer": "^6.0.3",
 		"framer-motion": "^12.23.24",
 		"lucide-react": "^0.552.0",

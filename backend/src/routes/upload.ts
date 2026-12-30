@@ -1,10 +1,10 @@
 import "../loadEnv.ts";
 import type { ReceivedSong } from "../types/types.ts";
 import { publishSong } from "../services/stellar/stellarService.ts";
-import { uploadToSupabase } from "../utils/uploadFile.ts";
+import { uploadMediaFile } from "../utils/uploadFile.ts";
 import { getAudioDuration } from "../utils/getAudioDuration.ts";
 import { generateFileName } from "../utils/generateFileName.ts";
-import { markSongAsPublished } from "../services/stellar/publishSongsFromSupabase.ts";
+import { markSongAsPublished } from "../services/stellar/publishSongsFromDatabase.ts";
 import { formatDate } from "../utils/formatDate.ts";
 import express from "express";
 import type { Request, Response } from "express";
@@ -58,21 +58,25 @@ router.post(
         : null;
 
       const [audioUploadResult, coverArtUploadResult] = await Promise.all([
-        uploadToSupabase(audioFile, "songs", audioFileName),
+        uploadMediaFile(audioFile, "songs", audioFileName),
         coverArtFile
-          ? uploadToSupabase(coverArtFile, "covers", coverArtFileName!)
+          ? uploadMediaFile(coverArtFile, "covers", coverArtFileName!)
           : Promise.resolve({ path: "", url: "", error: null }),
       ]);
 
       if (audioUploadResult.error) {
-        throw new Error(
-          `Audio upload failed: ${audioUploadResult.error.message}`,
-        );
+        const msg =
+          audioUploadResult.error instanceof Error
+            ? audioUploadResult.error.message
+            : String(audioUploadResult.error);
+        throw new Error(`Audio upload failed: ${msg}`);
       }
       if (coverArtUploadResult.error) {
-        throw new Error(
-          `Cover art upload failed: ${coverArtUploadResult.error.message}`,
-        );
+        const msg =
+          coverArtUploadResult.error instanceof Error
+            ? coverArtUploadResult.error.message
+            : String(coverArtUploadResult.error);
+        throw new Error(`Cover art upload failed: ${msg}`);
       }
 
       let duration = 0;

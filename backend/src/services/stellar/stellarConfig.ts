@@ -16,17 +16,26 @@ export const horizonServer = new Horizon.Server(STELLAR_HORIZON_URL);
 export const rpcServer = new rpc.Server(STELLAR_SOROBAN_RPC_URL);
 
 /**
- * Returns backend signer keypair from env or generates a fallback test keypair.
+ * Returns the configured backend Stellar signer keypair, or null if not configured.
  */
-export function getBackendKeypair(): Keypair {
-  const secret = process.env.STELLAR_SECRET_KEY || process.env.PRIVATE_KEY;
+export function getConfiguredBackendKeypair(): Keypair | null {
+  const secret = process.env.STELLAR_SECRET_KEY;
   if (secret && secret.startsWith("S") && secret.length === 56) {
     return Keypair.fromSecret(secret);
   }
+  return null;
+}
 
-  // For local test/dev without pre-configured keys, generate a random Keypair
-  console.warn(
-    "⚠️ STELLAR_SECRET_KEY is not configured with a valid Stellar secret key (starts with 'S'). Generating a temporary keypair for dev.",
+/**
+ * Returns backend signer keypair from STELLAR_SECRET_KEY or throws in production.
+ */
+export function getBackendKeypair(): Keypair {
+  const configured = getConfiguredBackendKeypair();
+  if (configured) {
+    return configured;
+  }
+
+  throw new Error(
+    "STELLAR_SECRET_KEY is not configured with a valid Stellar secret key (56 chars starting with 'S').",
   );
-  return Keypair.random();
 }

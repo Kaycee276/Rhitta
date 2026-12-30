@@ -192,9 +192,3 @@ export const StellarWalletProvider: React.FC<{ children: React.ReactNode }> = ({
 };
 
 export const useStellarWallet = () => useContext(StellarWalletContext);
-
-// Drop-in replacement for wagmi's useAccount
-export const useAccount = () => {
-  const { address, isConnected } = useStellarWallet();
-  return { address, isConnected };
-};

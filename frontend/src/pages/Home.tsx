@@ -4,11 +4,7 @@ import SongCardSkeleton from "../components/SongCardSkeleton";
 import { mockPlaylists } from "../data/mockData";
 import { useSongStore } from "../store/songStore";
 
-// import { usePlayerStore } from "../store/playerStore";
-// import { TestComponent } from "../components/testComponent";
-
 const Home = () => {
-  // const { addToQueue } = usePlayerStore();
   const songs = useSongStore((s) => s.songs);
   const trendingSongs = [...songs]
     .sort((a, b) => b.playCount - a.playCount)
@@ -32,47 +28,6 @@ const Home = () => {
           </div>
         </div>
       </div>
-      {/* <TestComponent /> */}
-
-      {/* Stats */}
-      {/* <div className="grid-cols-1 md:grid-cols-4 gap-4 hidden md:grid">
-				<div className="bg-(--bg-secondary) p-6 rounded-lg border border-(--border)">
-					<div className="flex items-center gap-3 mb-2">
-						<Music className="w-5 h-5 text-(--accent-primary)" />
-						<span className="text-sm text-(--text-secondary)">Total Songs</span>
-					</div>
-					<p className="text-2xl font-bold">{songs.length}</p>
-				</div>
-				<div className="bg-(--bg-secondary) p-6 rounded-lg border border-(--border)">
-					<div className="flex items-center gap-3 mb-2">
-						<TrendingUp className="w-5 h-5 text-(--accent-primary)" />
-						<span className="text-sm text-(--text-secondary)">Total Plays</span>
-					</div>
-					<p className="text-2xl font-bold">
-						{songs
-							.reduce((sum, song) => sum + song.playCount, 0)
-							.toLocaleString()}
-					</p>
-				</div>
-				<div className="bg-(--bg-secondary) p-6 rounded-lg border border-(--border)">
-					<div className="flex items-center gap-3 mb-2">
-						<Users className="w-5 h-5 text-(--accent-primary)" />
-						<span className="text-sm text-(--text-secondary)">
-							Active Listeners
-						</span>
-					</div>
-					<p className="text-2xl font-bold">
-						{songs.reduce((sum, song) => sum + song.listenerCount, 0)}
-					</p>
-				</div>
-				<div className="bg-(--bg-secondary) p-6 rounded-lg border border-(--border)">
-					<div className="flex items-center gap-3 mb-2">
-						<Music className="w-5 h-5 text-(--accent-primary)" />
-						<span className="text-sm text-(--text-secondary)">Playlists</span>
-					</div>
-					<p className="text-2xl font-bold">{mockPlaylists.length}</p>
-				</div>
-			</div> */}
 
       {/* Trending Now */}
       <div>
