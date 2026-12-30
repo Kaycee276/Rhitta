@@ -2,6 +2,8 @@ import { Play, Heart, MoreHorizontal } from "lucide-react";
 import { motion } from "framer-motion";
 import type { Song } from "../types";
 import { usePlayerStore } from "../store/playerStore";
+import { useSongStore } from "../store/songStore";
+import { recordSongPlay } from "../api/uploadClient";
 import { formatTime } from "../utils/formatTime";
 import RealTimeListenerCount from "./RealTimeListenerCount";
 
@@ -17,13 +19,18 @@ const SongCard = ({
   showListenerCount = true,
 }: SongCardProps) => {
   const { playSong, playerState } = usePlayerStore();
+  const toggleLike = useSongStore((s) => s.toggleLike);
+  const incrementPlayCount = useSongStore((s) => s.incrementPlayCount);
   const isCurrentlyPlaying = playerState.currentSong?.id === song.id;
 
   const bounceDots = [0, 1, 2];
 
   const handlePlay = () => {
     playSong(song);
-    // addNotification("Voila", "You just played a song", "success");
+    incrementPlayCount(song.id);
+    recordSongPlay(song.id).catch(() => {
+      // Non-blocking playback telemetry
+    });
   };
 
   return (
@@ -94,7 +101,14 @@ const SongCard = ({
           {formatTime(song.duration)}
         </span>
         <div className="flex items-center gap-2 sm:gap-3">
-          <button className="p-2 hover:text-(--accent-primary) transition-all opacity-100 sm:opacity-0 sm:group-hover:opacity-100">
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              toggleLike(song.id);
+            }}
+            aria-label={song.isLiked ? "Unlike song" : "Like song"}
+            className="p-2 hover:text-(--accent-primary) transition-all opacity-100 sm:opacity-0 sm:group-hover:opacity-100"
+          >
             <Heart
               className={`w-5 h-5 ${
                 song.isLiked

@@ -1,7 +1,7 @@
 import {
   Home,
   Music,
-  // TrendingUp,
+  TrendingUp,
   Library,
   ChevronLeft,
   ChevronRight,
@@ -41,7 +41,7 @@ const Sidebar = () => {
   const menuItems = [
     { icon: Home, label: "Home", path: "/" },
     { icon: Music, label: "Discover", path: "/discover" },
-    // { icon: TrendingUp, label: "Trending", path: "/trending" },
+    { icon: TrendingUp, label: "Trending", path: "/trending" },
     { icon: Library, label: "Library", path: "/library" },
   ];
 

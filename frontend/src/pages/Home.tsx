@@ -1,15 +1,43 @@
-import { TrendingUp, Music, Zap } from "lucide-react";
+import { TrendingUp, Music, Zap, Plus } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import SongCard from "../components/SongCard";
 import SongCardSkeleton from "../components/SongCardSkeleton";
 import { mockPlaylists } from "../data/mockData";
 import { useSongStore } from "../store/songStore";
 
 const Home = () => {
+  const navigate = useNavigate();
   const songs = useSongStore((s) => s.songs);
+  const isLoading = useSongStore((s) => s.isLoading);
   const trendingSongs = [...songs]
     .sort((a, b) => b.playCount - a.playCount)
     .slice(0, 6);
   const recentSongs = [...songs].slice(0, 6);
+
+  const renderSongList = (list: typeof songs) => {
+    if (isLoading) {
+      return <SongCardSkeleton />;
+    }
+    if (list.length === 0) {
+      return (
+        <div className="rounded-xl border border-(--border) bg-(--bg-secondary) p-8 text-center space-y-3">
+          <Music className="w-10 h-10 mx-auto text-(--text-tertiary)" />
+          <p className="text-(--text-secondary)">
+            No tracks published yet. Connect your Freighter wallet to publish
+            the first track on Stellar!
+          </p>
+          <button
+            onClick={() => navigate("/add-song")}
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-(--accent-primary) hover:bg-(--accent-dark) text-white text-sm font-medium transition-colors"
+          >
+            <Plus className="w-4 h-4" />
+            Upload Track
+          </button>
+        </div>
+      );
+    }
+    return list.map((song) => <SongCard key={song.id} song={song} />);
+  };
 
   return (
     <div className="p-8 space-y-8">
@@ -17,7 +45,7 @@ const Home = () => {
       <div className="bg-linear-to-r from-(--accent-primary)/20 to-(--accent-primary)/10 rounded-2xl p-8 border border-(--accent-primary)/30">
         <h1 className="text-4xl font-bold mb-2">Welcome to Rhitta</h1>
         <p className="text-lg text-(--text-secondary) mb-6">
-          Discover, stream, and own music on the blockchain
+          Discover, stream, and publish music on the Stellar network
         </p>
         <div className="flex items-center gap-6">
           <div className="flex items-center gap-2">
@@ -36,17 +64,8 @@ const Home = () => {
             <TrendingUp className="w-6 h-6 text-(--accent-primary)" />
             Trending Now
           </h2>
-          {/* <button className="text-sm text-(--accent-primary) hover:underline">
-						See all
-					</button> */}
         </div>
-        <div className="space-y-2">
-          {trendingSongs.length === 0 ? (
-            <SongCardSkeleton />
-          ) : (
-            trendingSongs.map((song) => <SongCard key={song.id} song={song} />)
-          )}
-        </div>
+        <div className="space-y-2">{renderSongList(trendingSongs)}</div>
       </div>
 
       {/* Recently Added */}
@@ -56,17 +75,8 @@ const Home = () => {
             <Music className="w-6 h-6 text-(--accent-primary)" />
             Recently Added
           </h2>
-          {/* <button className="text-sm text-(--accent-primary) hover:underline">
-						See all
-					</button> */}
         </div>
-        <div className="space-y-2">
-          {recentSongs.length === 0 ? (
-            <SongCardSkeleton />
-          ) : (
-            recentSongs.map((song) => <SongCard key={song.id} song={song} />)
-          )}
-        </div>
+        <div className="space-y-2">{renderSongList(recentSongs)}</div>
       </div>
 
       {/* Featured Playlists */}
@@ -76,6 +86,7 @@ const Home = () => {
           {mockPlaylists.map((playlist) => (
             <div
               key={playlist.id}
+              onClick={() => navigate("/discover")}
               className="bg-(--bg-secondary) rounded-lg overflow-hidden border border-(--border) hover:border-(--accent-primary)/50 transition-colors cursor-pointer group"
             >
               <div className="relative h-48 bg-linear-to-br from-(--accent-primary)/20 to-(--bg-tertiary)">

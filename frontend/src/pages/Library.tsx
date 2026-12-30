@@ -5,6 +5,7 @@ import { useSongStore } from "../store/songStore";
 
 const Library = () => {
   const songs = useSongStore((s) => s.songs);
+  const isLoading = useSongStore((s) => s.isLoading);
   const likedSongs = songs.filter((song) => song.isLiked);
 
   return (
@@ -30,9 +31,12 @@ const Library = () => {
             ))}
           </div>
         ) : (
-          <div className="text-center py-12 text-(--text-secondary)">
+          <div className="text-center py-12 text-(--text-secondary) rounded-xl border border-(--border) bg-(--bg-secondary)">
             <Heart className="w-12 h-12 mx-auto mb-4 opacity-50" />
-            <p>This feature is not yet available </p>
+            <p>
+              No liked songs yet. Tap the heart icon on any track to save it to
+              your library.
+            </p>
           </div>
         )}
       </div>
@@ -47,8 +51,12 @@ const Library = () => {
           </span>
         </div>
         <div className="space-y-2">
-          {songs.length === 0 ? (
+          {isLoading ? (
             <SongCardSkeleton />
+          ) : songs.length === 0 ? (
+            <div className="text-center py-10 text-(--text-secondary) rounded-xl border border-(--border) bg-(--bg-secondary)">
+              No songs available in the catalog yet.
+            </div>
           ) : (
             songs.map((song) => <SongCard key={song.id} song={song} />)
           )}

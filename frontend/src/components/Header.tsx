@@ -6,6 +6,7 @@ import { useClickOutside } from "../utils/useClickOutside";
 import { useLocation } from "react-router-dom";
 import NotificationModal from "./NotificationModal";
 import { useNotificationStore } from "../store/notificationStore";
+import { useSongStore } from "../store/songStore";
 
 const Header = () => {
   const location = useLocation();
@@ -14,6 +15,8 @@ const Header = () => {
   const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false);
   const [isNotificationModalOpen, setIsNotificationModalOpen] = useState(false);
   const notifications = useNotificationStore((state) => state.notifications);
+  const searchQuery = useSongStore((state) => state.searchQuery);
+  const setSearchQuery = useSongStore((state) => state.setSearchQuery);
   const unreadCount = notifications.filter((n) => !n.read).length;
 
   const closeMobileMenu = useCallback(() => setIsMobileMenuOpen(false), []);
@@ -46,7 +49,9 @@ const Header = () => {
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-(--text-secondary) w-5 h-5" />
               <input
                 type="text"
-                placeholder="Search songs, artists, albums..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search songs, artists, genres..."
                 className="w-full pl-10 pr-4 py-2 bg-(--bg-tertiary) border border-(--border) rounded-full text-(--text) placeholder:text-(--text-tertiary) focus:outline-none focus:ring-2 focus:ring-(--accent-primary)"
               />
             </div>
@@ -123,7 +128,9 @@ const Header = () => {
               <input
                 autoFocus
                 type="text"
-                placeholder="Search songs, artists, albums..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search songs, artists, genres..."
                 className="w-full pl-10 pr-10 py-2 bg-(--bg-tertiary) border border-(--border) rounded-full text-(--text) placeholder:text-(--text-tertiary) focus:outline-none focus:ring-2 focus:ring-(--accent-primary)"
               />
               <button

@@ -5,12 +5,13 @@ import { useSongStore } from "../store/songStore";
 
 const Trending = () => {
   const songs = useSongStore((s) => s.songs);
+  const isLoading = useSongStore((s) => s.isLoading);
   const trendingSongs = [...songs]
     .sort((a, b) => b.playCount - a.playCount)
     .map((song, index) => ({ ...song, rank: index + 1 }));
 
   const hotSongs = [...songs]
-    .sort((a, b) => b.listenerCount - a.listenerCount)
+    .sort((a, b) => b.playCount - a.playCount || b.likes - a.likes)
     .slice(0, 5);
 
   return (
@@ -27,8 +28,12 @@ const Trending = () => {
           <h2 className="text-2xl font-bold">Hot Right Now</h2>
         </div>
         <div className="space-y-2">
-          {hotSongs.length === 0 ? (
+          {isLoading ? (
             <SongCardSkeleton />
+          ) : hotSongs.length === 0 ? (
+            <p className="text-sm text-(--text-secondary) py-4">
+              No trending tracks yet. Play or publish songs to build the chart.
+            </p>
           ) : (
             hotSongs.map((song, index) => (
               <div key={song.id} className="flex items-center gap-4">
@@ -53,8 +58,12 @@ const Trending = () => {
           <h2 className="text-2xl font-bold">Top Charts</h2>
         </div>
         <div className="space-y-2">
-          {trendingSongs.length === 0 ? (
+          {isLoading ? (
             <SongCardSkeleton />
+          ) : trendingSongs.length === 0 ? (
+            <p className="text-sm text-(--text-secondary) py-4">
+              No tracks ranked yet.
+            </p>
           ) : (
             trendingSongs.map((song) => (
               <div key={song.id} className="flex items-center gap-4">

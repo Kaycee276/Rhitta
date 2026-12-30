@@ -9,8 +9,14 @@ export const useWebAudioPlayer = (opts?: {
   const audioCtxRef = useRef<AudioContext | null>(null);
   const sourceRef = useRef<MediaElementAudioSourceNode | null>(null);
   const gainNodeRef = useRef<GainNode | null>(null);
+  const onEndedRef = useRef(opts?.onEnded);
 
   const { playerState, setCurrentTime } = usePlayerStore();
+  const initialVolumeRef = useRef(opts?.initialVolume ?? playerState.volume);
+
+  useEffect(() => {
+    onEndedRef.current = opts?.onEnded;
+  }, [opts?.onEnded]);
 
   useEffect(() => {
     if (!audioRef.current) return;
@@ -30,7 +36,7 @@ export const useWebAudioPlayer = (opts?: {
         sourceRef.current = source;
 
         const gainNode = audioCtx.createGain();
-        gainNode.gain.value = playerState.volume;
+        gainNode.gain.value = initialVolumeRef.current;
         gainNodeRef.current = gainNode;
 
         source.connect(gainNode).connect(audioCtx.destination);
@@ -41,7 +47,7 @@ export const useWebAudioPlayer = (opts?: {
         );
       }
     }
-  }, [audioRef]);
+  }, []);
 
   // Play / pause handling
   useEffect(() => {
@@ -72,9 +78,8 @@ export const useWebAudioPlayer = (opts?: {
 
     const updateTime = () => setCurrentTime(audio.currentTime);
     const handleEnded = () => {
-      if (typeof opts?.onEnded === "function") {
-        opts.onEnded();
-        return;
+      if (typeof onEndedRef.current === "function") {
+        onEndedRef.current();
       }
     };
 
@@ -85,7 +90,7 @@ export const useWebAudioPlayer = (opts?: {
       audio.removeEventListener("timeupdate", updateTime);
       audio.removeEventListener("ended", handleEnded);
     };
-  }, [setCurrentTime, opts?.onEnded]);
+  }, [setCurrentTime]);
 
   return { audioRef };
 };
