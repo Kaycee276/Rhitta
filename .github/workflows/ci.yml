@@ -123,6 +123,10 @@ jobs:
         working-directory: frontend
         run: pnpm run typecheck
 
+      - name: Unit Tests
+        working-directory: frontend
+        run: pnpm run test
+
       - name: Build Verification (vite build)
         working-directory: frontend
         run: pnpm run build
