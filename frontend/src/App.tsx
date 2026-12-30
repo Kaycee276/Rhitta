@@ -7,23 +7,48 @@ import Loader from "./components/Loader";
 import Toast from "./components/Toast";
 import { usePlayerStore } from "./store/playerStore";
 import { useToastStore } from "./store/toastStore";
+import { useSongStore } from "./store/songStore";
+import { fetchSongs } from "./api/uploadClient";
+import { fetchOnChainSongs, subscribe } from "./services/stellar";
 
 // Lazy load page components
 const Home = lazy(() => import("./pages/Home"));
 const Discover = lazy(() => import("./pages/Discover"));
+const Trending = lazy(() => import("./pages/Trending"));
 const Library = lazy(() => import("./pages/Library"));
 const AddSong = lazy(() => import("./pages/AddSong"));
-// const Trending = lazy(() => import("./pages/Trending"));
-
-import { subscribe } from "./services/stellar";
 
 const App = () => {
   const { playerState } = usePlayerStore();
   const { toasts, removeToast } = useToastStore();
+
   useEffect(() => {
+    let canceled = false;
     let stopFn: (() => void) | undefined;
 
     (async () => {
+      const { setLoading, setSongs } = useSongStore.getState();
+      setLoading(true);
+      try {
+        const apiSongs = await fetchSongs();
+        if (!canceled) {
+          setSongs(apiSongs);
+        }
+      } catch {
+        // Fallback to reading directly from Soroban RPC when backend is offline
+        try {
+          const onChainSongs = await fetchOnChainSongs();
+          if (!canceled) {
+            setSongs(onChainSongs);
+          }
+        } catch (chainErr) {
+          console.debug("Could not hydrate catalog on startup:", chainErr);
+          if (!canceled) {
+            setSongs([]);
+          }
+        }
+      }
+
       try {
         const stop = await subscribe();
         if (typeof stop === "function") stopFn = stop;
@@ -33,6 +58,7 @@ const App = () => {
     })();
 
     return () => {
+      canceled = true;
       stopFn?.();
     };
   }, []);
@@ -48,7 +74,7 @@ const App = () => {
               <Routes>
                 <Route path="/" element={<Home />} />
                 <Route path="/discover" element={<Discover />} />
-                {/* <Route path="/trending" element={<Trending />} /> */}
+                <Route path="/trending" element={<Trending />} />
                 <Route path="/library" element={<Library />} />
                 <Route path="/add-song" element={<AddSong />} />
               </Routes>
