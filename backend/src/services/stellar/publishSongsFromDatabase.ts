@@ -19,7 +19,7 @@ export async function publishAllSongsFromDatabase() {
   let publishedCount = 0;
   for (const song of songs) {
     try {
-      await publishSong({
+      const publishResult = await publishSong({
         id: song.id,
         title: song.title,
         artist: song.artist ?? undefined,
@@ -30,8 +30,14 @@ export async function publishAllSongsFromDatabase() {
         duration: song.duration,
         price: song.price,
       });
-      await markSongAsPublished(song.id);
-      publishedCount++;
+      if (publishResult.success) {
+        await markSongAsPublished(song.id);
+        publishedCount++;
+      } else {
+        console.warn(
+          `Skipped marking song ${song.id} as published: ${publishResult.error}`,
+        );
+      }
     } catch (err) {
       console.error(`Failed to publish song ID ${song.id}:`, err);
     }

@@ -107,19 +107,38 @@ router.post(
         },
       });
 
+      let publishedOnChain = false;
+      let txHash: string | undefined;
+      let onChainError: string | undefined;
+
       if (insertedSong) {
-        await publishSong({
-          id: insertedSong.id,
-          title: insertedSong.title,
-          artist: insertedSong.artist || undefined,
-          artist_id: insertedSong.artistId || undefined,
-          cover_art: insertedSong.coverArt || undefined,
-          audio_url: insertedSong.audioUrl,
-          genre: insertedSong.genre || undefined,
-          duration: insertedSong.duration,
-          price: insertedSong.price,
-        });
-        await markSongAsPublished(insertedSong.id);
+        try {
+          const publishResult = await publishSong({
+            id: insertedSong.id,
+            title: insertedSong.title,
+            artist: insertedSong.artist || undefined,
+            artist_id: insertedSong.artistId || undefined,
+            cover_art: insertedSong.coverArt || undefined,
+            audio_url: insertedSong.audioUrl,
+            genre: insertedSong.genre || undefined,
+            duration: insertedSong.duration,
+            price: insertedSong.price,
+          });
+          if (publishResult.success) {
+            await markSongAsPublished(insertedSong.id);
+            publishedOnChain = true;
+            txHash = publishResult.txHash;
+          } else {
+            onChainError = publishResult.error;
+          }
+        } catch (err) {
+          onChainError =
+            err instanceof Error ? err.message : "On-chain publication failed";
+          console.error(
+            `Stored song ${insertedSong.id} in DB, but Soroban publish failed:`,
+            err,
+          );
+        }
       }
 
       const receivedSong: ReceivedSong = {
@@ -140,7 +159,12 @@ router.post(
       res.status(200).json({
         success: true,
         ok: true,
-        message: "Song uploaded, stored and published successfully",
+        publishedOnChain,
+        txHash,
+        onChainError,
+        message: publishedOnChain
+          ? "Song uploaded, stored, and published on Stellar"
+          : "Song uploaded and stored (pending on-chain publication)",
         data: insertedSong,
         song: insertedSong,
         total: 1,
