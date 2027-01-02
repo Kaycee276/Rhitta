@@ -19,13 +19,13 @@
 
 ## Overview
 
-**Rhitta** is an open-source decentralized music streaming platform built on the **Stellar Network** and **Soroban** WebAssembly (WASM) smart contracts. Creators publish track metadata on-chain via the `rhitta-music` Soroban contract, audio media is indexed with Prisma/Turso SQLite, and listeners stream tracks while connecting their **Freighter** Stellar wallet.
+**Rhitta** is an open-source decentralized music streaming platform built on the **Stellar Network** and **Soroban** WebAssembly (WASM) smart contracts. Creators publish track metadata on-chain via the `rhitta-music` Soroban contract, audio media is indexed with Prisma/Turso SQLite, and listeners stream tracks while connecting any Stellar wallet via **[Project Blue (`@blue-stellar`)](https://github.com/blue-stellar)**.
 
 ### Why Stellar & Soroban?
 
 - **Fast finality (3–5s)** and minimal transaction fees for on-chain track publishing and play events
 - **Soroban Smart Contracts**: Memory-safe Rust contracts compiled to WebAssembly (`soroban-sdk` v27)
-- **Freighter Wallet Integration**: Non-custodial Stellar account (`G...`) authentication
+- **Project Blue Multi-Wallet Connect (`@blue-stellar/core`, `@blue-stellar/react`, `@blue-stellar/ui`)**: Accessible Connect & Account modals supporting Freighter, Albedo, xBull, LOBSTR, and Rabet with live XLM balance queries
 - **Live Contract Event & State Sync**: Direct Soroban RPC read simulation (`get_song_count`, `get_song_by_index`, `get_song`) and `getEvents` polling for `SongPublishedEvent` and `SongPlayedEvent`
 
 ---
@@ -47,7 +47,7 @@
 - **Real Soroban RPC Submission & Read Simulation**: Backend builds, prepares, signs, submits, and confirms `publish_song` and `record_play` transactions; frontend and backend both read catalog entries directly from contract storage
 - **Live Soroban Event Sync**: Frontend polls `SongPublishedEvent` / `SongPlayedEvent` and hydrates full track records via `get_song`
 - **Catalog Discovery & Trending**: Interactive genre filters, search bar, liked library, and trending play-count charts
-- **Freighter Wallet Connect**: Official `@stellar/freighter-api` wallet connection and network detection
+- **Project Blue Multi-Wallet Connect**: Powered by [`@blue-stellar/core`](https://www.npmjs.com/package/@blue-stellar/core), [`@blue-stellar/react`](https://www.npmjs.com/package/@blue-stellar/react), and [`@blue-stellar/ui`](https://www.npmjs.com/package/@blue-stellar/ui) with live XLM balance display, account details modal, and StellarExpert links
 - **Hybrid Indexing API**: Express + Prisma ORM + Turso LibSQL (with local SQLite fallback), configurable `ALLOWED_ORIGINS` CORS, and optional Supabase media storage
 
 ### Open-Source Roadmap (Open Issues)
@@ -87,7 +87,7 @@
 
 - **Smart Contracts ([`contracts/`](./contracts))**: Rust, Stellar Soroban SDK v27, `cargo test` unit suite
 - **Backend ([`backend/`](./backend))**: Node.js 22, TypeScript, Express, Prisma ORM, Turso LibSQL / SQLite, `@stellar/stellar-sdk`, Multer, `music-metadata`
-- **Frontend ([`frontend/`](./frontend))**: React 19, TypeScript, Vite 7, Tailwind CSS v4, Zustand, `@stellar/freighter-api`, `@stellar/stellar-sdk`
+- **Frontend ([`frontend/`](./frontend))**: React 19, TypeScript, Vite 7, Tailwind CSS v4, Zustand, [`@blue-stellar/core`](https://github.com/blue-stellar/blue-core), [`@blue-stellar/react`](https://github.com/blue-stellar/blue-react), [`@blue-stellar/ui`](https://github.com/blue-stellar/blue-ui), `@tanstack/react-query`, `@stellar/stellar-sdk`
 
 ---
 
@@ -146,13 +146,13 @@ See [`backend/README.md`](./backend/README.md) and [`frontend/README.md`](./fron
 
 ## Testing & CI
 
-All pull requests and pushes to `dev` and `master` are automatically validated by [`.github/workflows/ci.yml`](./.github/workflows/ci.yml) across **25 unit & route tests**:
+All pull requests and pushes to `dev` and `master` are automatically validated by [`.github/workflows/ci.yml`](./.github/workflows/ci.yml) across **27 unit & route tests**:
 
 | Component | Checks & Tests Run in CI |
 | :--- | :--- |
 | **Contracts** (`contracts/`) | `cargo fmt --all -- --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test` (**7 unit tests** covering init, duplicates, indexing, missing tracks, and artist auth) |
 | **Backend** (`backend/`) | `pnpm run format:check`, `pnpm run lint`, `pnpm run test` (**11 unit & HTTP route tests**), `pnpm run build` (emits `dist/index.js`) |
-| **Frontend** (`frontend/`) | `pnpm run format:check`, `pnpm run lint` (`--max-warnings 0`), `pnpm run typecheck`, `pnpm run test` (**7 store & utility tests**), `pnpm run build` |
+| **Frontend** (`frontend/`) | `pnpm run format:check`, `pnpm run lint` (`--max-warnings 0`), `pnpm run typecheck`, `pnpm run test` (**9 store, wallet config & utility tests**), `pnpm run build` |
 
 ---
 

@@ -1,10 +1,10 @@
 # Rhitta Frontend — Stellar Music Streaming App
 
-React 19 + TypeScript + Vite web application for **Rhitta**, powered by **Stellar**, **Soroban**, and **Freighter Wallet**.
+React 19 + TypeScript + Vite web application for **Rhitta**, powered by **Stellar**, **Soroban**, and **[Project Blue (`@blue-stellar`)](https://github.com/blue-stellar)**.
 
 ## Features
 
-- **Freighter Wallet Integration**: Connect and authenticate Stellar accounts (`G...`) via `@stellar/freighter-api`.
+- **Project Blue Wallet Connect (`@blue-stellar/ui`, `@blue-stellar/react`, `@blue-stellar/core`)**: Accessible Connect and Account modals supporting Freighter, Albedo, xBull, LOBSTR, and Rabet wallets with live XLM balance display and StellarExpert links.
 - **Soroban Read & Event Sync**: Hydrates the track catalog from the backend API with read-only Soroban RPC fallback and polls `SongPublishedEvent` / `SongPlayedEvent`.
 - **Web Audio Streaming**: Queue management, shuffle/repeat, volume, seek controls, and persistent liked songs.
 - **Discovery & Trending**: Interactive genre filtering, search bar, library view, and play-count charts.
@@ -14,7 +14,8 @@ React 19 + TypeScript + Vite web application for **Rhitta**, powered by **Stella
 - **React 19** + **TypeScript** + **Vite 7**
 - **Tailwind CSS v4**
 - **Zustand** (catalog, audio player, toast, and notification stores)
-- **@stellar/freighter-api** & **@stellar/stellar-sdk**
+- **@blue-stellar/core**, **@blue-stellar/react**, **@blue-stellar/ui** & **@tanstack/react-query** (Project Blue Stellar wallet connect & reactive hooks)
+- **@stellar/stellar-sdk** (Soroban RPC & Horizon)
 
 ## Getting Started
 
