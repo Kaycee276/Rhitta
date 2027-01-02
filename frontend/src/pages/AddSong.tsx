@@ -177,8 +177,8 @@ const AddSong = () => {
             Connect Your Stellar Wallet
           </h2>
           <p className="max-w-sm text-(--text-secondary)">
-            Connect your Freighter wallet to upload and register your tracks on
-            the Stellar network.
+            Connect your Stellar wallet (Freighter, Albedo, xBull, LOBSTR, or
+            Rabet) to upload and register your tracks on the Stellar network.
           </p>
         </div>
       </div>

@@ -1,4 +1,8 @@
 allowBuilds:
   esbuild: true
+  '@reown/appkit': false
+  bufferutil: false
+  secp256k1: false
+  utf-8-validate: false
 minimumReleaseAgeExclude:
   - '@stellar/stellar-sdk@17.4.0'

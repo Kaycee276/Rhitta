@@ -23,8 +23,8 @@ const Home = () => {
         <div className="rounded-xl border border-(--border) bg-(--bg-secondary) p-8 text-center space-y-3">
           <Music className="w-10 h-10 mx-auto text-(--text-tertiary)" />
           <p className="text-(--text-secondary)">
-            No tracks published yet. Connect your Freighter wallet to publish
-            the first track on Stellar!
+            No tracks published yet. Connect your Stellar wallet to publish the
+            first track on Stellar!
           </p>
           <button
             onClick={() => navigate("/add-song")}

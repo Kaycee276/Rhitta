@@ -1,12 +1,14 @@
 /* eslint-disable react-refresh/only-export-components */
-import React, {
-  createContext,
-  useContext,
-  useState,
-  useEffect,
-  useCallback,
-} from "react";
-import * as freighter from "@stellar/freighter-api";
+import React, { useEffect, useRef, useState } from "react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import {
+  BlueProvider,
+  useAccount,
+  useBalance,
+  useConnect,
+  useDisconnect,
+} from "@blue-stellar/react";
+import { createRhittaBlueClient } from "../config/blueConfig";
 import { addNotification } from "../utils/notifications";
 
 export interface StellarWalletContextType {
@@ -14,181 +16,101 @@ export interface StellarWalletContextType {
   shortAddress: string | null;
   isConnected: boolean;
   isConnecting: boolean;
-  hasFreighter: boolean;
-  network: string | null;
+  accountType: "classic" | "smart-passkey" | "custom" | null;
+  connectorName: string | null;
+  network: string;
+  networkPassphrase: string;
+  xlmBalance: string | null;
   connect: () => Promise<void>;
-  disconnect: () => void;
+  disconnect: () => Promise<void>;
 }
 
-const StellarWalletContext = createContext<StellarWalletContextType>({
-  address: null,
-  shortAddress: null,
-  isConnected: false,
-  isConnecting: false,
-  hasFreighter: false,
-  network: null,
-  connect: async () => {},
-  disconnect: () => {},
-});
+const BlueNotificationSync: React.FC = () => {
+  const { address, isConnected, connector } = useAccount();
+  const prevAddressRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    const current = isConnected && address ? address : null;
+    const prev = prevAddressRef.current;
+
+    if (current && current !== prev) {
+      addNotification(
+        "Wallet Connected",
+        `Connected via ${connector?.name || "Blue Stellar"} as ${current.slice(0, 4)}...${current.slice(-4)}`,
+        "success",
+      );
+    } else if (!current && prev) {
+      addNotification("Disconnected", "Stellar wallet disconnected.", "info");
+    }
+
+    prevAddressRef.current = current;
+  }, [address, isConnected, connector]);
+
+  return null;
+};
 
 export const StellarWalletProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
-  const [address, setAddress] = useState<string | null>(null);
-  const [isConnecting, setIsConnecting] = useState(false);
-  const [hasFreighter, setHasFreighter] = useState(false);
-  const [network, setNetwork] = useState<string | null>(null);
-
-  // Check if Freighter extension is available
-  useEffect(() => {
-    const checkFreighter = async () => {
-      try {
-        const connected = await freighter.isConnected();
-        const isInstalled =
-          typeof connected === "object" && connected !== null
-            ? (connected as { isConnected?: boolean }).isConnected
-            : Boolean(connected);
-        setHasFreighter(Boolean(isInstalled));
-
-        // Auto-reconnect if previously allowed
-        const savedAddress = localStorage.getItem("rhitta_stellar_address");
-        if (savedAddress && isInstalled) {
-          try {
-            const isAllowedRes = await freighter.isAllowed();
-            const isAllowed =
-              typeof isAllowedRes === "object" && isAllowedRes !== null
-                ? (isAllowedRes as { isAllowed?: boolean }).isAllowed
-                : Boolean(isAllowedRes);
-
-            if (isAllowed) {
-              const addrRes = await freighter.getAddress();
-              const addr =
-                typeof addrRes === "object" && addrRes !== null
-                  ? (addrRes as { address?: string }).address
-                  : addrRes;
-              if (addr && typeof addr === "string") {
-                setAddress(addr);
-                try {
-                  const net = await freighter.getNetwork();
-                  const netName =
-                    typeof net === "object" && net !== null
-                      ? (net as { network?: string }).network || "TESTNET"
-                      : "TESTNET";
-                  setNetwork(netName);
-                } catch {
-                  setNetwork("TESTNET");
-                }
-              }
-            }
-          } catch {
-            // Ignored on initial check
-          }
-        }
-      } catch (err) {
-        console.debug("Freighter detection notice:", err);
-        setHasFreighter(false);
-      }
-    };
-
-    checkFreighter();
-  }, []);
-
-  const connect = useCallback(async () => {
-    setIsConnecting(true);
-    try {
-      const connected = await freighter.isConnected();
-      const isInstalled =
-        typeof connected === "object" && connected !== null
-          ? (connected as { isConnected?: boolean }).isConnected
-          : Boolean(connected);
-
-      if (!isInstalled) {
-        addNotification(
-          "Freighter Wallet Not Found",
-          "Please install the Freighter browser extension from freighter.app to connect to Stellar.",
-        );
-        window.open("https://www.freighter.app/", "_blank");
-        setIsConnecting(false);
-        return;
-      }
-
-      // Request access
-      const accessRes = await freighter.requestAccess();
-      const addr =
-        typeof accessRes === "object" && accessRes !== null
-          ? (accessRes as { address?: string }).address
-          : accessRes;
-
-      let finalAddress = typeof addr === "string" ? addr : null;
-
-      if (!finalAddress) {
-        const addrRes = await freighter.getAddress();
-        const rawAddr =
-          typeof addrRes === "object" && addrRes !== null
-            ? (addrRes as { address?: string }).address
-            : (addrRes as string);
-        finalAddress = rawAddr || null;
-      }
-
-      if (finalAddress && typeof finalAddress === "string") {
-        setAddress(finalAddress);
-        localStorage.setItem("rhitta_stellar_address", finalAddress);
-
-        try {
-          const net = await freighter.getNetwork();
-          const netName =
-            typeof net === "object" && net !== null
-              ? (net as { network?: string }).network || "TESTNET"
-              : "TESTNET";
-          setNetwork(netName);
-        } catch {
-          setNetwork("TESTNET");
-        }
-
-        addNotification(
-          "Wallet Connected",
-          `Connected to Stellar as ${finalAddress.slice(0, 4)}...${finalAddress.slice(-4)}`,
-        );
-      }
-    } catch (err: unknown) {
-      const message =
-        err instanceof Error
-          ? err.message
-          : "Failed to connect to Freighter wallet.";
-      console.error("Failed to connect Freighter:", err);
-      addNotification("Connection Error", message);
-    } finally {
-      setIsConnecting(false);
-    }
-  }, []);
-
-  const disconnect = useCallback(() => {
-    setAddress(null);
-    setNetwork(null);
-    localStorage.removeItem("rhitta_stellar_address");
-    addNotification("Disconnected", "Stellar wallet disconnected.");
-  }, []);
-
-  const shortAddress = address
-    ? `${address.slice(0, 4)}...${address.slice(-4)}`
-    : null;
+  const [queryClient] = useState(
+    () =>
+      new QueryClient({
+        defaultOptions: {
+          queries: {
+            staleTime: 10_000,
+            refetchOnWindowFocus: false,
+          },
+        },
+      }),
+  );
+  const [blueClient] = useState(() => createRhittaBlueClient());
 
   return (
-    <StellarWalletContext.Provider
-      value={{
-        address,
-        shortAddress,
-        isConnected: Boolean(address),
-        isConnecting,
-        hasFreighter,
-        network,
-        connect,
-        disconnect,
-      }}
-    >
-      {children}
-    </StellarWalletContext.Provider>
+    <QueryClientProvider client={queryClient}>
+      <BlueProvider client={blueClient} autoConnect>
+        <BlueNotificationSync />
+        {children}
+      </BlueProvider>
+    </QueryClientProvider>
   );
 };
 
-export const useStellarWallet = () => useContext(StellarWalletContext);
+export const useStellarWallet = (): StellarWalletContextType => {
+  const {
+    address,
+    isConnected,
+    accountType,
+    connector,
+    network,
+    networkPassphrase,
+  } = useAccount();
+  const { connectAsync, isPending: isConnecting } = useConnect();
+  const { disconnectAsync } = useDisconnect();
+  const { data: balance } = useBalance({
+    address: isConnected ? address : undefined,
+    assetCode: "XLM",
+  });
+
+  const normalizedAddress = isConnected && address ? address : null;
+  const shortAddress = normalizedAddress
+    ? `${normalizedAddress.slice(0, 4)}...${normalizedAddress.slice(-4)}`
+    : null;
+
+  return {
+    address: normalizedAddress,
+    shortAddress,
+    isConnected: Boolean(normalizedAddress),
+    isConnecting,
+    accountType: accountType ?? null,
+    connectorName: connector?.name ?? null,
+    network,
+    networkPassphrase,
+    xlmBalance: balance?.formatted ?? null,
+    connect: async () => {
+      await connectAsync();
+    },
+    disconnect: async () => {
+      await disconnectAsync();
+    },
+  };
+};
